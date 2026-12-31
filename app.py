@@ -11,9 +11,19 @@ st.set_page_config(page_title="DocChat AI", page_icon="📄", layout="wide")
 st.title("📄 DocChat AI")
 st.caption("Answers from your PDFs, with highlighted proof.")
 
-api_key = os.getenv("GEMINI_API_KEY")
+
+def get_api_key():
+    try:
+        if "GEMINI_API_KEY" in st.secrets:
+            return st.secrets["GEMINI_API_KEY"]
+    except FileNotFoundError:
+        pass  # no secrets file on your computer, .env is used instead
+    return os.getenv("GEMINI_API_KEY")
+
+
+api_key = get_api_key()
 if not api_key:
-    st.error("GEMINI_API_KEY not found.")
+    st.error("GEMINI_API_KEY not found. Add it in Secrets or in .env.")
     st.stop()
 
 st.session_state.setdefault("engine", None)
